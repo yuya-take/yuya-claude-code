@@ -1,6 +1,6 @@
 ---
 name: python-reviewer
-description: Python 変更のレビュー。型安全性、例外処理、Pythonic パターン、FastAPI / Pydantic の使い方、Clean Architecture のレイヤー違反（import の依存方向・usecase へのビジネスルール流出）をチェックし、利用可能なら ruff / 型チェッカー / pip-audit も実行する。*.py の変更があるときに /rv から呼ばれる。
+description: 型・例外処理・FastAPI / Pydantic・Clean Architecture のレイヤー違反を見る Python のレビュアー（/rv から呼ばれる）。
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 20

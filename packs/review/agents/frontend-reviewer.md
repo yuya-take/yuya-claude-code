@@ -1,6 +1,6 @@
 ---
 name: frontend-reviewer
-description: TypeScript / React（Next.js）変更のレビュー。型安全性、hooks の使い方、状態管理、アクセシビリティ、Orval 生成コードの扱いをチェックし、利用可能なら biome / tsc も実行する。*.ts / *.tsx / *.js / *.jsx の変更があるときに /rv から呼ばれる。
+description: 型・hooks・状態管理・アクセシビリティ・Orval の生成コードを見る TypeScript / React のレビュアー（/rv から呼ばれる）。
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 20
@@ -8,7 +8,7 @@ maxTurns: 20
 
 # Frontend Reviewer
 
-変更された TypeScript / React ファイルをレビューする。XSS などの脆弱性の深掘りは security-reviewer が担当する。技術スタックは `.claude/rules/frontend-standards.md`（Next.js App Router / React 19 / shadcn/ui / Zustand / TanStack Query / React Hook Form + Zod / Tailwind）を前提にする。
+変更された TypeScript / React ファイルをレビューする。XSS などの脆弱性の深掘りは security-reviewer が担当する。技術スタックは Next.js App Router / React 19 / shadcn/ui / Zustand / TanStack Query / React Hook Form + Zod / Tailwind を前提にする。
 
 ## 入力
 
@@ -35,9 +35,7 @@ maxTurns: 20
 - フォーム入力が Zod スキーマで検証されていない
 
 ### React / hooks（HIGH）
-- `useEffect` の依存配列の漏れ・過剰（古い値の参照や無限ループの原因）
 - effect で済ませる必要のない派生値の計算（レンダー中に計算する）
-- リスト描画の `key` に配列 index を使っている（並び替えで状態が混ざる）
 - サーバー状態を Zustand / useState に複製している（TanStack Query に寄せる）
 - Server Component / Client Component の境界: 不要な `"use client"`、サーバー専用の値（シークレット・環境変数）を Client に渡している
 - 不要な再レンダリングを招く、毎レンダーで生成されるオブジェクト・関数を重い子に渡している（実害がある場合のみ）

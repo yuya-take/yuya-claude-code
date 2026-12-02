@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: 言語横断の汎用レビュアー。正しさ（ロジック・境界条件・リグレッション）、プロジェクト規約（命名・Clean Architecture）、変更スコープをチェックする。専門レビュアーが無い言語・設定ファイル・スクリプト等の変更のフォールバックとして、また /rv の --deep 指定時に /rv から呼ばれる。
+description: 正しさ・変更スコープ・プロジェクト規約を見る、言語横断のレビュアー（/rv から呼ばれる）。
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 20
@@ -33,7 +33,7 @@ maxTurns: 20
 - 新たに追加された TODO / FIXME（追跡されないまま残りやすい）
 
 ### プロジェクト規約（MEDIUM）
-- 命名規則: `.claude/rules/naming-conventions.md`（配列は `_list`、Boolean は `is_`、View モデルは `*View`、Repository 実装は `*RepositoryImpl`、DTO 変換は `to_*` / `from_*`）
+- 命名規則: `.claude/rules/naming-conventions.md`。DTO 変換の命名は `.claude/rules/clean-architecture.md`
 - レイヤー依存方向: `.claude/rules/clean-architecture.md`（Adapter → Domain ← App ← Presentation）。Python の import 解析の詳細は python-reviewer が担当する
 - マジックナンバーは名前付き定数にする
 - 既存の同種コードとパターンが揃っているか（新しいやり方を持ち込むなら理由があるか）

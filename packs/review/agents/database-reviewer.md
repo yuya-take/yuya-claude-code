@@ -1,6 +1,6 @@
 ---
 name: database-reviewer
-description: PostgreSQL のスキーマ設計・クエリ・マイグレーションのレビューと、モデル変更に対するマイグレーションの反映漏れの検出。モデル定義、repository、マイグレーション、seed の変更があるときに /rv から呼ばれる。DB には接続せず静的解析のみ行う。
+description: スキーマ設計・クエリ・マイグレーションとその反映漏れを、DB に接続せずに見る PostgreSQL のレビュアー（/rv から呼ばれる）。
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 20
