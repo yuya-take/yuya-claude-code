@@ -17,9 +17,4 @@ paths:
 
 ## Libraries
 
-- **Async Runtime**: `tokio`
 - **Error Handling**: `anyhow`（アプリケーション層）、`thiserror`（ライブラリ層のカスタムエラー型）
-- **Serialization**: `serde` + `serde_json`
-- **Logging**: `tracing` + `tracing-subscriber`
-- **HTTP Client**: `reqwest`
-- **CLI**: `clap`

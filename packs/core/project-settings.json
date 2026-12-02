@@ -27,7 +27,11 @@
       "Bash(git reset --hard*)",
       "Bash(git clean *)",
       "Bash(git push --force*)",
-      "Bash(git push -f*)"
+      "Bash(git push -f*)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git push *--no-verify*)",
+      "Bash(git rebase -i*)",
+      "Bash(git rebase --interactive*)"
     ]
   }
 }

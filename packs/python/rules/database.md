@@ -26,12 +26,3 @@ All migrations are centralized in `infrastructure/migrations/` (NOT per-service)
 3. `make migration MSG="add new tables"`
 4. Review migration in `versions/`
 5. `make upgrade`
-
-## Database Patterns
-
-- **Multi-tenancy (optional)**: If multi-tenant, isolate data by `tenant_id`
-- **UUID Primary Keys**: Better distribution across services
-- **Soft Deletes**: `is_deleted` boolean flags
-- **Timestamps**: `created_at`/`updated_at` via mixins
-- **Hierarchical Data**: Groups use `parent_group_id` for tree structures
-- **Foreign Keys**: Strict constraints for data integrity

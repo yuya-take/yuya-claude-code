@@ -1,6 +1,6 @@
 ---
 name: rust-reviewer
-description: Rust 変更のレビュー。パニック要因、エラーハンドリング、所有権・借用、Tokio の非同期パターンをチェックし、利用可能なら cargo check / clippy / fmt / audit も実行する。*.rs や Cargo.toml の変更があるときに /rv から呼ばれる。
+description: パニック要因・エラー処理・所有権・Tokio の使い方を見る Rust のレビュアー（/rv から呼ばれる）。
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 20

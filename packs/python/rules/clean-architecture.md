@@ -5,28 +5,7 @@ paths:
 
 # Clean Architecture Pattern
 
-Python services follow Clean Architecture with strict dependency inversion:
-
-```
-┌─────────────────────────────────────────────────┐
-│ presentation/  (FastAPI Layer)                 │
-│ - route/          API endpoints                │
-│ - model/          Request/Response Pydantic    │
-│ - dependency.py   Dependency injection         │
-├─────────────────────────────────────────────────┤
-│ app/  (Application/Use Case Layer)             │
-│ - usecase/        Orchestration only (※)      │
-│ - model/          View models (ends with View) │
-├─────────────────────────────────────────────────┤
-│ domain/  (Domain Layer)                        │
-│ - model/          Core business entities       │
-│ - repository/     Abstract interfaces (ABC)    │
-├─────────────────────────────────────────────────┤
-│ adapter/  (Infrastructure Layer)               │
-│ - model/          SQLModel database models     │
-│ - repository/     Repository implementations   │
-└─────────────────────────────────────────────────┘
-```
+Python services follow Clean Architecture with strict dependency inversion.
 
 ## Critical Dependency Rules
 

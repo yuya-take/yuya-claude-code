@@ -62,7 +62,7 @@ disable-model-invocation: true
 - `claude plugin validate .`
 - `bash -n install.sh` と `bash -n packs/*/hooks/*.sh`、`packs/*/project-settings.json` と `packs/*/.claude-plugin/plugin.json` が JSON として読めること
 - 一時ディレクトリで `install.sh`（既定の選択、`--packs all`、`--only rules,settings`）を実行し、展開と settings のマージが通ること
-- スキルや agent を削除・改名した場合は、参照が残っていないことを grep で確認する（README の pack 一覧、`marketplace.json`、`rules/agents.md`、`/rv` の振り分け表、`install.sh` の `DEPRECATED`、`.claude/` の symlink）
+- スキルや agent を削除・改名した場合は、参照が残っていないことを grep で確認する（README の pack 一覧、`marketplace.json`、`/rv` の振り分け表、`install.sh` の `DEPRECATED`、`.claude/` の symlink）
 
 ## 6. 記録して PR にする
 

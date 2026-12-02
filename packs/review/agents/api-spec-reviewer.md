@@ -1,6 +1,6 @@
 ---
 name: api-spec-reviewer
-description: API エンドポイントの一貫性レビュー。ルート定義（route/）やリクエスト / レスポンスモデル（presentation/model/）の変更があるときに /rv から呼ばれる。命名、レスポンス形式、認証・認可の付け忘れ、DTO 変換チェーン、エラーハンドリングをチェックする。
+description: エンドポイントの一貫性・認可の付け忘れ・後方互換性を見る API のレビュアー（/rv から呼ばれる）。
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 20

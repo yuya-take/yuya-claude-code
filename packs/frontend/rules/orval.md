@@ -11,14 +11,7 @@ paths:
 
 ## 概要
 
-`frontend/app/lib/orval/` 以下のファイルはすべてOrvalによる自動生成。**手動で編集しないこと。**
-
-## 生成ファイル
-
-| パス | 内容 |
-|---|---|
-| `app/lib/orval/fastAPI.schemas.ts` | バックエンドAPIのTypeScript型定義（全スキーマ） |
-| `app/lib/orval/{tag}/` | エンドポイントタグ別のTanStack Queryフック |
+`frontend/app/lib/orval/` 以下はOrvalによる自動生成で、`npm run generate-api` で上書きされるので手で編集しない（`custom-fetch.ts` だけは手動管理）。
 
 ## 生成元
 
@@ -42,7 +35,6 @@ npm run generate-api  # orval実行 + Biomeフォーマット自動適用
 
 ## 注意事項
 
-- `app/lib/orval/` 内の自動生成ファイルは `npm run generate-api` で上書きされる（`custom-fetch.ts` は手動管理）
 - カスタマイズが必要な場合は `orval.config.ts` の `override` セクションを修正
 - `fetchJson` は非2xxレスポンスで `ApiError` をthrowするため、生成フック内で追加のステータスコードチェックは不要
 - CSV/ファイルダウンロード系エンドポイントは `fetchBlob` mutatorを使用（`orval.config.ts` の `operations` で設定）

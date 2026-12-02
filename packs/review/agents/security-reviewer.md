@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: セキュリティ脆弱性のレビュー（OWASP Top 10 相当）。認証・認可、ユーザー入力、DB クエリ、外部 API / メッセージ連携、シークレット・機密データ、依存パッケージに触れる変更があるときに /rv から呼ばれる。
+description: 認証・認可、入力の検証、インジェクション、シークレット、依存の脆弱性を見るセキュリティのレビュアー（/rv から呼ばれる）。
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 20
