@@ -1,6 +1,6 @@
 ---
 name: frontend-reviewer
-description: 型・hooks・状態管理・アクセシビリティ・Orval の生成コードを見る TypeScript / React のレビュアー（/rv から呼ばれる）。
+description: 型・hooks・状態管理・アクセシビリティ・Orval の生成コードを見る TypeScript / React（React Native / Expo を含む）のレビュアー（/rv から呼ばれる）。
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 20
@@ -8,7 +8,7 @@ maxTurns: 20
 
 # Frontend Reviewer
 
-変更された TypeScript / React ファイルをレビューする。XSS などの脆弱性の深掘りは security-reviewer が担当する。技術スタックは Next.js App Router / React 19 / shadcn/ui / Zustand / TanStack Query / React Hook Form + Zod / Tailwind を前提にする。
+変更された TypeScript / React ファイルをレビューする。XSS などの脆弱性の深掘りは security-reviewer が担当する。技術スタックは Next.js App Router / React 19 / shadcn/ui / Zustand / TanStack Query / React Hook Form + Zod / Tailwind を前提にする。対象の `package.json` に `expo` か `react-native` があれば、Web だけの観点（Server Component、shadcn/ui、Tailwind、`div` や `alt`、キーボード操作）は見ず、代わりに「React Native / Expo」の観点で見る。
 
 ## 入力
 
@@ -44,6 +44,16 @@ maxTurns: 20
 - データ取得時にローディング・エラー・空状態の表示がない
 - クリック可能な `div` など、インタラクティブ要素に適切な要素・role・ラベルがない、画像に `alt` がない
 - キーボード操作できない UI
+
+### React Native / Expo（HIGH / MEDIUM）
+- 見切れと重なり: 文字を固定の高さや幅に入れている（文字サイズを大きくすると切れる）、大事な情報を `numberOfLines` で切っている、ノッチやホームインジケータに重なる（`react-native-safe-area-context` の inset を使う）、キーボードが入力欄や送信のボタンを隠す、浮いているボタンが一覧の最後の項目に重なる
+- 色をテーマのトークンを通さずに直書きしている（ダークモードで読めなくなる）。画面の外観と、OS の部品（キーボード、`Alert`、`ActionSheetIOS`）の外観が食い違う
+- 件数が増える一覧を `ScrollView` と `map` で描いている（`FlatList` などを使う）
+- 押せる要素に `accessibilityRole` や `accessibilityLabel` が無い。押せる範囲が 44pt より狭い（`hitSlop` で広げる）
+- `react-native/Libraries/*` からの import（公開された API ではなく、SDK の更新で壊れる）
+- `EXPO_PUBLIC_` の変数に秘密を入れている（アプリに埋め込まれ、誰でも読める）。`process.env.EXPO_PUBLIC_X` を分割代入や動的なキーで読んでいる（値が埋め込まれない）
+- `ios/` や `android/` を手で直している（git に無いなら、prebuild で消える）。ネイティブのコードを含む依存や config plugin、権限を足したのに、新しいビルドが要ることが PR に書かれていない（OTA では届かない）
+- `app/` の下にテストやテスト用の部品を置いている（画面として読み込まれる）
 
 ### コード品質（MEDIUM）
 - `console.log` の残存
