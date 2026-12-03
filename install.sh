@@ -8,7 +8,7 @@
 #
 # オプション:
 #   --packs <a,b,...|all>  入れる pack。省略時は前回入れた pack、初回は core,review,dev-flow と
-#                          プロジェクトから検出した言語の pack (python / frontend / rust)
+#                          プロジェクトから検出した言語の pack (python / frontend / expo / rust)
 #   --list                 pack の一覧と、このプロジェクトでの選択を表示して終了する
 #   --only <種類,...>      展開する種類を絞る (skills,agents,rules,hooks,settings)
 #   --force                手元で変更されたファイルも上書きし、--prune も有効にする
@@ -76,6 +76,8 @@ DETECT = {
     "frontend": ["package.json"],
     "rust": ["Cargo.toml"],
 }
+# ファイルの有無だけでは分からない pack: package.json の依存にこのパッケージがあれば入れる
+DETECT_DEPS = {"expo": "expo"}
 SKIP_DIRS = {".git", ".claude", "node_modules", ".venv", "venv", "target", "dist", "build", "__pycache__"}
 # 導入記録 (manifest) の無い旧バージョンで展開され、その後に廃止・統合したもの
 DEPRECATED = [
@@ -131,6 +133,13 @@ def detect_languages():
         for pack, markers in DETECT.items():
             if any(m in files for m in markers):
                 found.add(pack)
+        if "package.json" in files:
+            try:
+                pkg = load_json(Path(root) / "package.json", {})
+            except ValueError:
+                pkg = {}
+            deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
+            found.update(pack for pack, dep in DETECT_DEPS.items() if dep in deps)
     return [p for p in order if p in found]
 
 

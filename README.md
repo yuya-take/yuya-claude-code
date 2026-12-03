@@ -148,6 +148,7 @@ curl -fsSL https://raw.githubusercontent.com/yuya-take/yuya-claude-code/main/ins
 |---|---|
 | `pyproject.toml` / `requirements.txt` | python |
 | `package.json` | frontend |
+| `package.json`（依存に `expo` があるもの） | expo |
 | `Cargo.toml` | rust |
 
 2 回目以降は、前回と同じ pack を使います。
@@ -196,7 +197,7 @@ rules と permissions は、プラグインの仕組みでは配布されませ�
 
 対象プロジェクトで Claude Code を起動し、`/setup` を実行します。プロジェクトの構造を調べて、次を行います。
 
-- 環境のチェック（GitHub のリモート、`gh` CLI の導入と認証、ベースブランチ、Worktree 用の `.gitignore`）
+- 環境のチェック（GitHub のリモート、`gh` CLI の導入と認証、ベースブランチ、Worktree 用の `.gitignore`、Expo のプロジェクトなら Expo 公式のプラグイン）
 - rules の `paths:` と例を、プロジェクトの実際のディレクトリやコマンドに合わせる
 - `settings.json` の permissions を、プロジェクトで使うコマンドに合わせる
 - `/rv` の振り分け表や `test-runner` のテストコマンドを、実際の構成に合わせる
@@ -212,6 +213,7 @@ rules と permissions は、プラグインの仕組みでは配布されませ�
 | `dev-flow` | `/issue-create`、`/issue-refine`、`/orchestrate`、`/dev`、`/pr`、`/sync` | core, review |
 | `python` | Python・命名・Clean Architecture・DB の rules、`/troubleshooting`、ruff の自動フォーマット、uv・pytest の permissions | core |
 | `frontend` | `/unslop-design`、TypeScript・React・Orval の rules、biome の自動フォーマット、npm の permissions | core |
+| `expo` | `/sim-check`、Jest のテストとビルド・OTA・環境変数の rules、Expo の agent CLI とシミュレータの permissions | core |
 | `rust` | Rust の rules、cargo の permissions | core |
 
 依存する pack は、自動で一緒に入ります。reviewer agent は、言語に関係なくすべて `review` に入っています。`/rv` は変更されたファイルに合う reviewer だけを起動するので、使わない言語の reviewer は動きません。
@@ -231,6 +233,7 @@ rules と permissions は、プラグインの仕組みでは配布されませ�
 | `/skill-create` | core | git の履歴から、チームの作業パターンをスキルにする |
 | `/troubleshooting` | python | サービスの起動、DB 接続、マイグレーションの問題を解く |
 | `/unslop-design` | frontend | AI が作ったように見える画面を、目的から考え直して作り替える |
+| `/sim-check` | expo | シミュレータで状態を変えて画面を撮り、崩れを見つける |
 
 スキル名は、Claude Code 組み込みのコマンド（`/init`, `/review`, `/code-review`, `/security-review` など）と重ならないようにしています。
 
@@ -284,6 +287,23 @@ Issue を読み、設計、実装、テスト、セルフレビュー（`/rv --i
 - **日本語の UI 向け:** 感嘆符、挨拶の見出し、末尾の句点、語尾や表記の揺れ、和文の行間や斜体なども見ます。
 
 `scan.py` の実行には `python3` が必要です。
+
+### `/sim-check`（expo）
+
+```text
+/sim-check                                  # 今のブランチで変えた画面を撮る
+/sim-check /settings /trips/new             # 指定した画面を撮る
+/sim-check /trips/new --states light,keyboard,small
+```
+
+Expo のアプリの画面を iOS シミュレータで開き、状態を変えて撮って、崩れを見つけます。`/dev` の検証と `/unslop-design` からも使います。
+
+- **撮る状態:** ライト、ダーク、最大の文字サイズ、キーボード表示、小さい機種。見切れ、1 文字だけの折り返し、セーフエリアやキーボードとの重なり、ダークモードで読めない色を見ます。
+- **起動と画面の切り替えは Expo 公式に任せる:** Expo のエージェント用 CLI（`@expo/agent-cli`）で、開発ビルドを起動し、ルートを開き、画面の要素を読みます。状態の切り替えと撮影は `xcrun simctl` で行います。
+- **ほかの作業とぶつからない:** ほかの作業が使っているシミュレータを避け、変えた設定（外観、文字サイズ、時刻の表示）は最後に戻します。
+- **撮れなかったものは分けて返す:** ログインが要る画面や、実際に押す手段が無くて出せないキーボードは、確かめていないとして返します。
+
+Expo の API、ルーティング、EAS の使い方は、このリポジトリでは扱いません。Expo 公式のプラグイン（`expo@claude-plugins-official`）を入れてください。Expo のプロジェクトで `/setup` を実行すると、入れ方を案内します。
 
 ## 旧バージョンからの移行
 

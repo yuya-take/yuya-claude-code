@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx --yes @expo/agent-cli@latest status*)",
+      "Bash(npx --yes @expo/agent-cli@latest help*)",
+      "Bash(npx --yes @expo/agent-cli@latest dev*)",
+      "Bash(npx --yes @expo/agent-cli@latest navigate*)",
+      "Bash(npx --yes @expo/agent-cli@latest runtime*)",
+      "Bash(npx --yes @expo/agent-cli@latest smoke*)",
+      "Bash(npx --yes @expo/agent-cli@latest typecheck*)",
+      "Bash(npx --yes @expo/agent-cli@latest doctor*)",
+      "Bash(npx --yes @expo/agent-cli@latest inspect*)",
+      "Bash(xcrun simctl list*)",
+      "Bash(xcrun simctl io *)",
+      "Bash(xcrun simctl ui *)",
+      "Bash(xcrun simctl status_bar *)",
+      "Bash(xcrun simctl get_app_container *)",
+      "Bash(npx expo start*)"
+    ]
+  }
+}
