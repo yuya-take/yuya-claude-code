@@ -36,6 +36,12 @@
       "category": "workflow"
     },
     {
+      "name": "expo",
+      "source": "./packs/expo",
+      "description": "Expo（React Native）: /sim-check（シミュレータで外観・文字サイズ・キーボード・小さい画面を撮って崩れを見つける）、Jest のテストとビルド・OTA・環境変数の rules。Expo の API や EAS の使い方は Expo 公式のプラグインに任せる",
+      "category": "workflow"
+    },
+    {
       "name": "rust",
       "source": "./packs/rust",
       "description": "Rust: Rust の rules と cargo の permissions",
