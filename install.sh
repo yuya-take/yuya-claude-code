@@ -91,6 +91,10 @@ DEPRECATED = [
     "hooks/format-file.sh",                                             # -> format-python.sh / format-frontend.sh
     "skills/slack-issue",                                               # 廃止
 ]
+# 配布物から外した permissions の項目。以前に入れたものを settings.json から取り除く
+DEPRECATED_PERMISSIONS = {
+    "ask": ["Bash(git restore *)"],                                     # -> 作業ツリー全体を戻すときだけ確認する
+}
 
 claude = project / ".claude"
 manifest_path = claude / ".yuya-claude-code.json"
@@ -311,6 +315,12 @@ if "settings" in kinds or "hooks" in kinds:
     before = json.dumps(settings, sort_keys=True)
 
     if "settings" in kinds:
+        for key, entries in DEPRECATED_PERMISSIONS.items():
+            current = settings.get("permissions", {}).get(key, [])
+            retired = [e for e in entries if e in current]
+            if retired:
+                settings["permissions"][key] = [e for e in current if e not in retired]
+                settings_changes.append(f"permissions.{key} から廃止した {len(retired)} 件を削除")
         for name in selection:
             frag = load_json(packs[name]["dir"] / "project-settings.json", {})
             for key, entries in frag.get("permissions", {}).items():
