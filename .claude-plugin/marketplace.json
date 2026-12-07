@@ -48,6 +48,12 @@
       "category": "workflow"
     },
     {
+      "name": "writing",
+      "source": "./packs/writing",
+      "description": "文章: /deslop（AI っぽい日本語の文章を点検し、読み手に要る中身だけを残して書き換える）と、人が読む文章の rule。install.sh --user で全プロジェクト共通に入れられる",
+      "category": "workflow"
+    },
+    {
       "name": "all",
       "source": "./bundles/all",
       "description": "すべての pack をまとめて入れる bundle",

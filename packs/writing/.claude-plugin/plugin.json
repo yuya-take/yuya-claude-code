@@ -1,0 +1,10 @@
+{
+  "name": "writing",
+  "description": "文章: /deslop（AI っぽい日本語の文章を点検し、読み手に要る中身だけを残して書き換える）と、人が読む文章の rule。全プロジェクト共通で使えるよう、install.sh --user で ~/.claude/ に入れられる",
+  "author": {
+    "name": "yuya-take"
+  },
+  "homepage": "https://github.com/yuya-take/yuya-claude-code",
+  "repository": "https://github.com/yuya-take/yuya-claude-code",
+  "license": "MIT"
+}

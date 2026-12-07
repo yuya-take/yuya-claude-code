@@ -215,6 +215,7 @@ rules と permissions は、プラグインの仕組みでは配布されませ�
 | `frontend` | `/unslop-design`、TypeScript・React・Orval の rules、biome の自動フォーマット、npm の permissions | core |
 | `expo` | `/sim-check`、Jest のテストとビルド・OTA・環境変数の rules、Expo の agent CLI とシミュレータの permissions | core |
 | `rust` | Rust の rules、cargo の permissions | core |
+| `writing` | `/deslop`、人が読む文章の rule（`--user` で `~/.claude/` に入れる） | — |
 
 依存する pack は、自動で一緒に入ります。reviewer agent は、言語に関係なくすべて `review` に入っています。`/rv` は変更されたファイルに合う reviewer だけを起動するので、使わない言語の reviewer は動きません。
 
@@ -234,6 +235,7 @@ rules と permissions は、プラグインの仕組みでは配布されませ�
 | `/troubleshooting` | python | サービスの起動、DB 接続、マイグレーションの問題を解く |
 | `/unslop-design` | frontend | AI が作ったように見える画面を、目的から考え直して作り替える |
 | `/sim-check` | expo | シミュレータで状態を変えて画面を撮り、崩れを見つける |
+| `/deslop` | writing | AI っぽい日本語の文章を、読み手に要る中身だけを残して書き換える |
 
 スキル名は、Claude Code 組み込みのコマンド（`/init`, `/review`, `/code-review`, `/security-review` など）と重ならないようにしています。
 
@@ -304,6 +306,25 @@ Expo のアプリの画面を iOS シミュレータで開き、状態を変え�
 - **撮れなかったものは分けて返す:** ログインが要る画面や、実際に押す手段が無くて出せないキーボードは、確かめていないとして返します。
 
 Expo の API、ルーティング、EAS の使い方は、このリポジトリでは扱いません。Expo 公式のプラグイン（`expo@claude-plugins-official`）を入れてください。Expo のプロジェクトで `/setup` を実行すると、入れ方を案内します。
+
+### `/deslop`（writing）
+
+```text
+/deslop                     # 直前に書いた文章（PR や Issue の本文の下書きなど）を見直す
+/deslop docs/design.md      # ファイルを書き換える
+/deslop #123                # PR か Issue の本文を書き換える（承認を得てから更新する）
+/deslop --changed           # 今のブランチで変更した文書ファイル
+/deslop README.md --audit   # 指摘だけ（編集しない）
+```
+
+文章を貼り付けて `/deslop <文章>` としてもよいです。生成 AI が書いたような日本語の文章を点検し、読み手に要る中身だけを残した文章に書き換えます。対象は Issue・PR の本文、レビューへの返信、README や設計ドキュメント、調査や作業の報告です。
+
+- **中身から直す:** 確かめていない主張、diff の言い直し、読み手が知っていることの説明し直し、中身の無い節を先に直し、言い回しはそのあとで直します。PR と Issue では、本文の主張を diff と CI の結果に突き合わせます。
+- **足さない、落とさない:** 材料に無い数字や結果は足しません。根拠が見つからない主張は、消すか「未確認」と書き、「確かめが要る点」として返します。事実、条件、例外、コード、リンクは残します。
+- **候補は機械的に、判断は文脈で:** 同梱の `scan.py` が、決まり文句、誇張、ぼかした文末、見出しの絵文字、プレースホルダ、リンクの追跡クエリなどの候補を行単位で拾います。直すかどうかは、Claude が前後を読んで決めます。
+- **rule と合わせて使う:** `writing` の rule を入れると、Issue・PR の本文を GitHub に出す前と、ドキュメントを書き終えたときに、Claude が `/deslop` で見直します。
+
+`scan.py` の実行には `python3` が必要です。
 
 ## 旧バージョンからの移行
 
