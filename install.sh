@@ -5,6 +5,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/yuya-take/yuya-claude-code/main/install.sh | bash
 #   curl -fsSL .../install.sh | bash -s -- --packs dev-flow,python   # pack を指定 (依存する pack は自動で追加)
 #   curl -fsSL .../install.sh | bash -s -- --list                    # pack の一覧と既定の選択を表示
+#   curl -fsSL .../install.sh | bash -s -- --user                    # 全プロジェクト共通で ~/.claude/ に入れる (既定は writing)
 #
 # オプション:
 #   --packs <a,b,...|all>  入れる pack。省略時は前回入れた pack、初回は core,review,dev-flow と
@@ -14,6 +15,8 @@
 #   --force                手元で変更されたファイルも上書きし、--prune も有効にする
 #   --prune                不要になったファイル (外した pack の分、廃止したスキル・agent) を削除する
 #   --src <dir>            配布元リポジトリのパス (省略時はこのスクリプトの隣、無ければ GitHub から取得)
+#   --user                 展開先をプロジェクトの .claude/ ではなく ~/.claude/ にする (全プロジェクト共通)。
+#                          --packs の省略時は前回入れた pack、初回は writing
 set -euo pipefail
 
 REPO="${YUYA_CLAUDE_CODE_REPO:-yuya-take/yuya-claude-code}"
@@ -63,11 +66,14 @@ ap.add_argument("--only")
 ap.add_argument("--force", action="store_true")
 ap.add_argument("--prune", action="store_true")
 ap.add_argument("--src")
+ap.add_argument("--user", action="store_true")
 args = ap.parse_args(sys.argv[3:])
 prune = args.prune or args.force
 
 KINDS = ["skills", "agents", "rules", "hooks", "settings"]
 BASE_PACKS = ["core", "review", "dev-flow"]
+# --user (~/.claude/ に入れる) の初回に入れる pack
+USER_PACKS = ["writing"]
 # 統合・廃止した pack (旧名 -> 統合先)。導入記録や --packs に旧名があっても動くようにする
 RENAMED_PACKS = {"issue": "dev-flow", "extras": "core"}
 # 言語 pack の自動検出に使うファイル
@@ -96,7 +102,8 @@ DEPRECATED_PERMISSIONS = {
     "ask": ["Bash(git restore *)"],                                     # -> 作業ツリー全体を戻すときだけ確認する
 }
 
-claude = project / ".claude"
+claude = Path.home() / ".claude" if args.user else project / ".claude"
+where = "~/.claude" if args.user else "このプロジェクト"
 manifest_path = claude / ".yuya-claude-code.json"
 settings_path = claude / "settings.json"
 
@@ -176,6 +183,9 @@ if args.packs:
 elif manifest.get("packs"):
     requested = manifest["packs"]
     reason = "前回の選択"
+elif args.user:
+    requested = USER_PACKS
+    reason = f"既定 ({', '.join(USER_PACKS)})"
 else:
     detected = detect_languages()
     requested = BASE_PACKS + detected
@@ -183,7 +193,7 @@ else:
 selection = resolve(requested)
 
 if args.list:
-    print("pack 一覧 (* はこのプロジェクトでの選択):\n")
+    print(f"pack 一覧 (* は{where}での選択):\n")
     for name in order:
         mark = "*" if name in selection else " "
         deps = f"  [依存: {', '.join(packs[name]['deps'])}]" if packs[name]["deps"] else ""
@@ -355,14 +365,15 @@ if "settings" in kinds or "hooks" in kinds:
         if removed_scripts:
             settings_changes.append(f"hooks から {', '.join(sorted(removed_scripts))} の登録を削除")
 
-        # pack の hooks.json を、プロジェクトの .claude/hooks/ を指す形にして登録する
+        # pack の hooks.json を、展開先の hooks/ を指す形にして登録する
+        hook_root = "$HOME/.claude" if args.user else "$CLAUDE_PROJECT_DIR/.claude"
         for name in selection:
             spec = load_json(packs[name]["dir"] / "hooks" / "hooks.json", {})
             for event, groups in spec.get("hooks", {}).items():
                 registered = settings.setdefault("hooks", {}).setdefault(event, [])
                 for group in groups:
                     for hook in group.get("hooks", []):
-                        command = hook.get("command", "").replace("${CLAUDE_PLUGIN_ROOT}", "$CLAUDE_PROJECT_DIR/.claude")
+                        command = hook.get("command", "").replace("${CLAUDE_PLUGIN_ROOT}", hook_root)
                         script = Path(command.replace('"', "").split()[0]).name
                         if any(script in h.get("command", "") for g in registered for h in g.get("hooks", [])):
                             continue
@@ -408,5 +419,8 @@ if kept_modified:
     for rel in kept_modified:
         print(f"    - {rel}")
 print("  settings.json: " + ("、".join(settings_changes) if settings_changes else "変更なし"))
-print("\n完了。プロジェクトに合わせたカスタマイズは、Claude Code で /setup を実行してください。")
+if args.user:
+    print("\n完了。全プロジェクトで使えます。")
+else:
+    print("\n完了。プロジェクトに合わせたカスタマイズは、Claude Code で /setup を実行してください。")
 PY
