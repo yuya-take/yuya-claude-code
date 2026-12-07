@@ -193,6 +193,19 @@ rules と permissions は、プラグインの仕組みでは配布されませ�
 
 </details>
 
+### 全プロジェクト共通で入れる（writing）
+
+`writing` pack（`/deslop` と、人が読む文章の rule）は、プロジェクトごとではなく `~/.claude/` に入れて、すべてのプロジェクトで使う想定です。どのディレクトリで実行しても構いません。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/yuya-take/yuya-claude-code/main/install.sh | bash -s -- --user
+```
+
+- `~/.claude/skills/deslop/` と `~/.claude/rules/writing.md` が入ります。rule が要らなければ `--only skills` を付けます。
+- 更新、`--force`、`--prune` の動きは、プロジェクトに展開する場合と同じです。導入記録は `~/.claude/.yuya-claude-code.json` に残ります。
+- `--packs` を付ければ、ほかの pack も `~/.claude/` に入れられます。ただし、ほかの pack の rules と permissions はプロジェクトに合わせて調整する前提なので、プロジェクトへの展開をおすすめします。
+- プラグインとして入れる場合は `/plugin install writing@yuya-claude-code` です。スキル名は `/writing:deslop` になり、rule は入りません。
+
 ### 2. プロジェクトに合わせる
 
 対象プロジェクトで Claude Code を起動し、`/setup` を実行します。プロジェクトの構造を調べて、次を行います。
