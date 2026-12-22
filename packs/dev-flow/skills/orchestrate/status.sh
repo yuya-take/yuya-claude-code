@@ -36,14 +36,14 @@ rows=$(awk -F'|' '
       cell(col["見込み"]), cell(col["起動"]), cell(col["実績"])
   }' "$state")
 
-# 「- なし」とだけ書かれた行は数えない
-count() { awk -v h="## $1" 'index($0, h) == 1 { f = 1; next } /^## / { f = 0 } f && /^- / && !/^- *なし/' "$state" | wc -l | tr -d ' '; }
+# 「- なし」「- なし（補足）」の行は数えない
+count() { awk -v h="## $1" 'index($0, h) == 1 { f = 1; next } /^## / { f = 0 } f && /^- / && !/^- *なし *(（.*)?$/' "$state" | wc -l | tr -d ' '; }
 pending=$(count 未回答の連絡)
 assumed=$(count 仮に決めたこと)
 
 YEL=$'\033[38;5;221m' RED=$'\033[38;5;203m' DIM=$'\033[2m' R=$'\033[0m'
 n_work=0 n_block=0 n_idle=0 n_done=0 n_todo=0 n_held=0
-detail=""
+detail="" finished=""
 
 while IFS=$'\t' read -r issue sess model job branch label pr est start took; do
   [ -n "$issue" ] || continue
@@ -106,7 +106,9 @@ while IFS=$'\t' read -r issue sess model job branch label pr est start took; do
 
   prs=""
   [ -n "$pr" ] && [ "$pr" != "—" ] && prs=" · PR $pr"
-  detail="$detail$issue ${model// /} $shown$phase$DIM$time$stat$prs$R"$'\n'
+  row="$issue ${model// /} $shown$phase$DIM$time$stat$prs$R"$'\n'
+  # 完了して確認を待っているものは、作業中の行が隠れないように後ろへ回す
+  if [ "$took" != "—" ]; then finished="$finished$row"; else detail="$detail$row"; fi
 done <<EOF
 $rows
 EOF
@@ -118,4 +120,4 @@ add 仮決め "$assumed"
 add 完了 "$n_done"; add 未着手 "$n_todo"; add 保留 "$n_held"
 
 printf '%sorchestrate %s%s%s\n' "$DIM" "$(date +%H:%M)" "$R" "$summary"
-printf '%s' "$detail" | head -n 8
+printf '%s' "$detail$finished" | head -n 8
