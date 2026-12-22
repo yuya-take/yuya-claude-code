@@ -2,6 +2,30 @@
 
 新しい記録を先頭に追加する。
 
+## 2026-12-22 — Claude Opus 5.6 / Claude Code 2.1.355
+
+**参照した公式情報**
+- https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6 、build-with-claude/effort 、about-claude/pricing
+- https://code.claude.com/docs/en/model-config 、sub-agents 、skills
+
+**モデルプロファイル**
+- Opus 5.5 で動いているプロンプトは残し、問題が出た箇所だけ変えるのが公式の方針
+- effort の既定は 5.5 と同じ `medium`。同じレベルでも考える量は 5.5 と同じではない
+- 5.5 より簡潔に書く。コーディングでは、計画を述べる前にツールを呼び始めることがある。検索や文書のツールでは読みすぎることがある
+- エイリアスの解決先（Anthropic API の場合）: `opus` は Opus 5.6、`sonnet` は Sonnet 5.6、`haiku` は Haiku 5.5、`fable` は Fable 5.2
+- Claude Code の effort の表では、範囲のはっきりした新機能の実装は `medium`、検証が重要な作業や境界条件の出やすい作業（既存コードの不具合修正など）は `high`
+
+**反映した変更**（Issue #23）
+- `usage.py` を現行の単価に直し、1 時間のキャッシュ書き込みと、Haiku の 10 万トークン超の単価を分けて計算する
+- `/orchestrate` は、範囲と完了条件がはっきりしていて影響の狭い機能追加を `opus` / `medium` で起動する。依存するコードが多く既存の動きも変える変更と、境界条件の多いものは `xhigh` にする（公式の表では、境界条件の出やすい作業の目安は `high`。多いものを `xhigh` にするのはユーザーの判断で、効果は測っていない）。計画の承認を省く条件は、effort を目安にせず、範囲の狭さと除外条件だけで決める
+- `/rv` に、`maxTurns` で止まった reviewer の再開と、見ていない範囲の報告を足す
+- `/skill-create` の、組み込みコマンドの呼び出しと同名のスキルの説明を直す
+
+**変えなかったもの**
+- reviewer の報告ルール、frontmatter、settings、スキル名の衝突には、直す点が無かった
+- 原因不明の不具合の調査に使う `opus` / `max` は、`xhigh` で足りるか未確認のまま残した
+- 機能追加を `medium` にして品質が保てるかは測っていない
+
 ## 2026-11-10 — `/dev` の Plan モードを廃止（Claude Opus 5.5）
 
 **参照した公式情報**
