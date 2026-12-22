@@ -17,6 +17,8 @@ GitHub の Issue を起点に、Claude Code で設計・実装・レビュー・
 
 Issue が 1 件だけなら、`/orchestrate` を通さずに `/dev #123` で実装し、`/pr` で PR を作れます。
 
+コマンドを打たずに、「#123 を実装して」「#121 と #122 をまとめて進めて」「マージしたから片付けて」のように頼んでも、合うスキルを Claude が起動します。
+
 ## `/orchestrate`（dev-flow）
 
 ```text

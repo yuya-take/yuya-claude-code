@@ -1,7 +1,6 @@
 ---
 name: orchestrate
-description: 複数の Issue を、裏で動く作業セッションに 1 件ずつ割り振って `/dev` で並行実装させるオーケストレータ。計画の審査、作業セッションからの質問への回答、進捗の監視、PR の取りまとめを行う。Issue は番号・ラベル・マイルストーン・親 Issue で選べ、中断しても `--resume` で再開できる。複数の Issue をまとめて片付けたいときに使う。
-disable-model-invocation: true
+description: 複数の Issue を、裏で動く作業セッションに 1 件ずつ割り振って `/dev` で並行実装させるオーケストレータ。計画の審査、作業セッションからの質問への回答、進捗の監視、PR の取りまとめを行う。Issue は番号・ラベル・マイルストーン・親 Issue で選べ、中断しても `--resume` で再開できる。ユーザーが複数の Issue をまとめて進めるよう頼んだときに使う。1 件だけなら `/dev` を使う。
 argument-hint: "<#番号 ...> [--label <ラベル>] [--milestone <名前>] [--parent <#番号>] [--max <同時実行数>] [--base <branch>] | --resume"
 ---
 
