@@ -238,7 +238,7 @@ curl -fsSL https://raw.githubusercontent.com/yuya-take/yuya-claude-code/main/ins
 | `/issue-refine` | dev-flow | 曖昧な Issue を、コードを調べて詳しくする |
 | `/orchestrate` | dev-flow | 複数の Issue を、作業セッションで並行に実装させる |
 | `/dev` | dev-flow | Issue 1 件を、設計・実装・テスト・セルフレビューまで進める |
-| `/pr` | dev-flow | 変更をコミットに分けてプッシュし、PR を作る・更新する |
+| `/pr` | dev-flow | 変更をコミットに分けてプッシュし、PR を作る・更新する。変更の要点を図や表で見せるページも付ける |
 | `/sync` | dev-flow | ベースブランチを最新にし、マージ済みのブランチと Worktree を片付ける |
 | `/rv` | review | 変更に合う reviewer を並列で動かしてレビューする |
 | `/refactor-clean` | review | 使われていないコードや依存を、テストで確かめながら消す |
@@ -269,6 +269,21 @@ Issue を読み、設計、実装、テスト、セルフレビュー（`/rv --i
 - DB スキーマの変更など取り消しにくい変更や、Issue の範囲を超える変更を含むとき
 
 終わったら、`/pr` で PR を作れます。`/orchestrate` の作業セッションも、中ではこの `/dev` を動かしています（その場合、PR の作成まで自動で進みます）。
+
+### `/pr`（dev-flow）
+
+```text
+/pr                        # コミット、プッシュ、PR の作成。PR があれば更新する
+/pr --base feat/epic       # マージ先を指定する（既定は develop、無ければデフォルトブランチ）
+/pr --draft                # ドラフトで作る
+```
+
+PR には、変更の要点を図や表で見せる HTML を 1 枚付けます。確認が必要な点、マージ後の影響、未検証のことを、長い本文から探さずに済ませるためです。PR の Artifacts タブで開けます。push し直して `/pr` を実行すると、同じページが更新されます。誤字の修正など、本文だけで足りる小さな PR では作りません。
+
+使うには、次の準備が要ります。準備が無い環境では、ページを省いて PR だけを作り、省いた理由を報告します。
+
+1. GitHub の右上のプロフィール画像から Feature preview を開き、Pull Request Artifacts を有効にする（[公開プレビュー](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts)の機能で、仕様は変わることがあります。github.com だけで使えます）
+2. `gh` の拡張を入れる: `gh extension install github/gh-pr-artifact`
 
 ### `/rv`（review）
 
