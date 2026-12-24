@@ -173,7 +173,7 @@ PR を作り終えた作業セッションは、オーケストレータがそ�
 
 オーケストレータのセッションは、auto モードで動かしてください。Manual モードや acceptEdits モードでは、マージのたびに確認が出て止まります。
 
-auto モードは、[人が承認していない PR のマージ](https://code.claude.com/docs/en/permission-modes#what-the-classifier-blocks-by-default)を既定で止める対象にしています。例外の設定が無くても通ることはありますが、止められるとその回の自動のマージはそこで止まります。席を外すなら、`~/.claude/settings.json` の [`autoMode.allow`](https://code.claude.com/docs/en/auto-mode-config#override-the-block-and-allow-rules) に例外を書いておいてください。`acme/app` は、対象のリポジトリに置き換えてください。
+auto モードは、[人が承認していない PR のマージ](https://code.claude.com/docs/en/permission-modes#what-the-classifier-blocks-by-default)を既定で止める対象にしています。許可するには、`~/.claude/settings.json` の [`autoMode.allow`](https://code.claude.com/docs/en/auto-mode-config#override-the-block-and-allow-rules) に例外を書きます。`acme/app` は、対象のリポジトリに置き換えてください。
 
 ```json
 {
@@ -186,13 +186,14 @@ auto モードは、[人が承認していない PR のマージ](https://code.c
 }
 ```
 
+- 判定は一定しません。例外が無くても通ることがあり、例外を書いても止められることがあります
 - `"$defaults"` を消すと、組み込みの例外が外れます
 - 条件を実際に確かめるのはオーケストレータで、auto モードではありません（auto モードの判定には、CI の結果などの出力が渡らないことがあります）
 - プロジェクトの `.claude/settings.json` と `.claude/settings.local.json` に書いても、auto モードは読みません。そのため、pack では設定できません
 - 1 回だけ試すなら、設定ファイルを変えずに `claude --settings <上の JSON を書いたファイル>` でオーケストレータを起動します
 - `permissions.allow` に `Bash(gh pr merge *)` を書く方法は使わないでください。auto モードの判定より先に許可されるので、条件に関係なく、どの PR のマージも通ります
 
-マージを止められたら、オーケストレータは試し直さず、その PR と以後の PR を「マージ待ち」にします。設定を足して「足した」と伝えると、続きから確かめ直します。
+マージを止められたら、オーケストレータは試し直さず、その PR と以後の PR を「マージ待ち」にします。自分でマージするか、「#130 をマージして」のように PR を名指しで指示してください。設定を足して「足した」と伝えると、残した PR をまとめて確かめ直します。
 
 #### マージでデプロイが始まるリポジトリ
 
