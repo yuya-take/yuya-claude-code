@@ -62,7 +62,7 @@ while IFS=$'\t' read -r issue sess model job branch label pr est start took; do
       *)
         if [ "$pr" != "—" ] && [ -n "$pr" ]; then n_done=$((n_done + 1))
         elif [ "$sess" = "—" ] || [ -z "$sess" ]; then n_todo=$((n_todo + 1))
-        else detail="$detail$issue ${model// /} $label$DIM（セッション無し）$R"$'\n'
+        else detail="$detail$issue ${model// /} $label${DIM}（セッション無し）${R}"$'\n'
         fi ;;
     esac
     continue
@@ -106,7 +106,7 @@ while IFS=$'\t' read -r issue sess model job branch label pr est start took; do
 
   prs=""
   [ -n "$pr" ] && [ "$pr" != "—" ] && prs=" · PR $pr"
-  row="$issue ${model// /} $shown$phase$DIM$time$stat$prs$R"$'\n'
+  row="$issue ${model// /} $shown$phase${DIM}$time$stat$prs${R}"$'\n'
   # 完了して確認を待っているものは、作業中の行が隠れないように後ろへ回す
   if [ "$took" != "—" ]; then finished="$finished$row"; else detail="$detail$row"; fi
 done <<EOF
