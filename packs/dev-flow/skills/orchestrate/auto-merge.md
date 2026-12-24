@@ -29,7 +29,7 @@
 
    CI が無い、マージでデプロイや配信が始まる、始まるかどうかが分からない、のどれかなら、この回は自動でマージしない。計画に理由を書き、`--auto-merge` を付けないときと同じ進め方にする。デプロイや配信が理由なら、`--base` でまとめ用のブランチを指定する方法も示す
 2. マージの方式を `gh repo view --json viewerDefaultMergeMethod --jq .viewerDefaultMergeMethod` で決める（`MERGE` なら `--merge`、`SQUASH` なら `--squash`、`REBASE` なら `--rebase`）
-3. auto モードがマージを止めないかを見る。`claude auto-mode config | jq -r '.allow[]' | grep -i merg` に何も出なければ、マージの例外が設定に無く、止められる見込みだと計画に書く（`--settings` で渡した設定は、ここには出ない）。ユーザーが席を立つ前に気づけるようにするため。設定は書き換えず、書き方は https://github.com/yuya-take/yuya-claude-code の README の「PR を自動でマージする」にあると伝える
+3. auto モードがマージを止めないかを見る。`claude auto-mode config | jq -r '.allow[]' | grep -i merg` に何も出なければ、マージの例外が設定に無く、止められることがあると計画に書く（`--settings` で渡した設定は、ここには出ない）。ユーザーが席を立つ前に気づけるようにするため。設定は書き換えず、書き方は https://github.com/yuya-take/yuya-claude-code の README の「PR を自動でマージする」にあると伝える
 4. Issue ごとに、自動でマージする見込みか、ユーザーのマージを待つ見込みかを分ける。条件に触れる変更や人の作業がありそうなら、待つほうに入れて理由を添える
 
 計画の本文には、次の形で足す。承認の質問文にも、見込みの分け方と、条件を満たした PR は人のレビューなしで `<base>` にマージすることを入れる。

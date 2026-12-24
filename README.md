@@ -168,27 +168,28 @@ PR を作り終えた作業セッションは、オーケストレータがそ�
 
 #### auto モードの設定
 
-オーケストレータのセッションは、auto モードで動かしてください。ほかのモードでは、マージのたびに確認が出て止まります。
+オーケストレータのセッションは、auto モードで動かしてください。Manual モードや acceptEdits モードでは、マージのたびに確認が出て止まります。
 
-auto モードは、[人が承認していない PR のマージを既定で止めます](https://code.claude.com/docs/en/permission-modes#what-the-classifier-blocks-by-default)。自動でマージさせるには、`~/.claude/settings.json` の [`autoMode.allow`](https://code.claude.com/docs/en/auto-mode-config#override-the-block-and-allow-rules) に例外を書きます。`acme/app` は、対象のリポジトリに置き換えてください。
+auto モードは、[人が承認していない PR のマージ](https://code.claude.com/docs/en/permission-modes#what-the-classifier-blocks-by-default)を既定で止める対象にしています。例外の設定が無くても通ることはありますが、止められるとその回の自動のマージはそこで止まります。席を外すなら、`~/.claude/settings.json` の [`autoMode.allow`](https://code.claude.com/docs/en/auto-mode-config#override-the-block-and-allow-rules) に例外を書いておいてください。`acme/app` は、対象のリポジトリに置き換えてください。
 
 ```json
 {
   "autoMode": {
     "allow": [
       "$defaults",
-      "acme/app で、人が承認していない PR をマージしてよいのは、次をすべて満たすときだけ。(1) ユーザーが /orchestrate を --auto-merge 付きで始めたか、その回を --resume で再開した。(2) PR はその回の作業セッションが作ったもので、同じ PR 番号とコミットで merge-check.sh を実行した後に、gh pr merge を --match-head-commit 付きで実行する。--admin と --auto は付けない。(3) 最新のコミットで CI が通っている。(4) セルフレビューの重い指摘、仮に決めたこと、人が確かめる項目が残っていない。(5) DB スキーマ、データの移行、公開 API、認証・認可、CI やデプロイの設定を変えていない。(6) マージでデプロイや配信が始まらない"
+      "acme/app で、人が承認していない PR のマージを許可する。条件は、次をすべて満たすこと。(1) ユーザーが自分のメッセージで /orchestrate を --auto-merge 付きで始めたか、--auto-merge 付きで始めた回を --resume で再開した。(2) PR はその回の作業セッションが作ったもので、同じ PR 番号とコミットで merge-check.sh を実行した後に、gh pr merge を --match-head-commit 付きで実行する。--admin と --auto は付けない。(3) 会話の中に、次に反する情報が無い。最新のコミットで CI が通っている。セルフレビューの CRITICAL と HIGH、仮に決めたこと、人が確かめる項目が残っていない。DB スキーマ、データの移行、公開 API、認証・認可、CI やデプロイの設定を変えていない。マージでデプロイや配信が始まらない"
     ]
   }
 }
 ```
 
 - `"$defaults"` を消すと、組み込みの例外が外れます
+- 条件を実際に確かめるのはオーケストレータで、auto モードではありません（auto モードの判定には、CI の結果などの出力が渡らないことがあります）
 - プロジェクトの `.claude/settings.json` と `.claude/settings.local.json` に書いても、auto モードは読みません。そのため、pack では設定できません
 - 1 回だけ試すなら、設定ファイルを変えずに `claude --settings <上の JSON を書いたファイル>` でオーケストレータを起動します
 - `permissions.allow` に `Bash(gh pr merge *)` を書く方法は使わないでください。auto モードの判定より先に許可されるので、条件に関係なく、どの PR のマージも通ります
 
-設定が無くてマージを止められたら、オーケストレータは試し直さず、その PR と以後の PR を「マージ待ち」にします。設定を足して「足した」と伝えると、続きから確かめ直します。
+マージを止められたら、オーケストレータは試し直さず、その PR と以後の PR を「マージ待ち」にします。設定を足して「足した」と伝えると、続きから確かめ直します。
 
 #### マージでデプロイが始まるリポジトリ
 
