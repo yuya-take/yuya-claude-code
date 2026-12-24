@@ -5,7 +5,8 @@
 #
 #   merge-check.sh <PR 番号> <ベースブランチ> <作業ブランチ> <コミット>
 #
-# 1 行目に「満たす」か「満たさない」を出す。「満たさない」なら、続けて理由を 1 行に 1 つ出す（確かめられなかったものも含む）。
+# 1 行目に「満たす」か「満たさない」を出す。「満たす」なら、続けて成功したチェックと省略されたチェックの名前を出す
+# （テストに当たるチェックが含まれるかは、呼んだ側が見る）。「満たさない」なら、理由を 1 行に 1 つ出す（確かめられなかったものも含む）。
 # 終了コードは、満たすときは 0、満たさないときは 1、引数の誤りは 2。
 set -u
 
@@ -28,7 +29,7 @@ err=$(mktemp) || reject "一時ファイルを作れないので確かめられ�
 trap 'rm -f "$err"' EXIT
 
 # 出力の 1 行目は、確定した不一致（待っても変わらない）なら fixed、待つものがあれば wait、CI が無ければ none、
-# それ以外は settled。2 行目からは理由で、settled で理由が無ければ条件を満たしている
+# 満たしていれば ok、それ以外は settled。2 行目からは理由（ok ならチェックの名前）
 judge='
   def names($b): [$checks[] | select(.bucket == $b) | .name] | unique | join(", ");
   def fixed: [
@@ -55,7 +56,8 @@ judge='
   elif ($checks | length) == 0 then "none", "CI が無い"
   elif names("pending") != "" then "wait", "CI が終わらない: \(names("pending"))"
   elif .mergeable != "MERGEABLE" or .mergeStateStatus == "UNKNOWN" then "wait", "マージできるかの計算が終わらない"
-  else "settled", settled[] end'
+  elif (settled | length) > 0 then "settled", settled[]
+  else "ok", "成功: \(names("pass"))", (names("skipping") | select(. != "") | "省略: \(.)") end'
 
 # PR と CI の状態を取り、judge にかける。取れなければ失敗を返す
 look() {
@@ -75,16 +77,15 @@ while :; do
   waited=$(($(date +%s) - start))
   if now=$(look) && [ -n "$now" ]; then
     failures=0 kind=${now%%$'\n'*}
-    why=""
-    [ "$now" = "$kind" ] || why=${now#*$'\n'}
+    why=${now#*$'\n'}
     case "$kind" in
       fixed) reject "$why" ;;
       none) [ "$waited" -ge "$grace" ] && reject "$why" ;;
-      settled)
+      ok | settled)
         # 後続のジョブの登録や、マージ可否の更新は少し遅れるので、2 回続けて同じ結果になってから決める
         if [ "$now" = "$prev" ]; then
-          [ -z "$why" ] || reject "$why"
-          echo 満たす
+          [ "$kind" = ok ] || reject "$why"
+          printf '満たす\n%s\n' "$why"
           exit 0
         fi ;;
     esac
@@ -94,6 +95,9 @@ while :; do
     why="gh で状態を取れない: $(grep -v '^hint:\|^ ' "$err" | head -n 1)" # gh の案内（hint:）は除く
     [ "$failures" -ge 3 ] && reject "$why"
   fi
-  [ "$kind" != settled ] && [ "$waited" -ge "$limit" ] && reject "$why"
+  case "$kind" in
+    ok | settled) ;; # もう一度調べて決める
+    *) [ "$waited" -ge "$limit" ] && reject "$why" ;;
+  esac
   sleep "$interval"
 done
