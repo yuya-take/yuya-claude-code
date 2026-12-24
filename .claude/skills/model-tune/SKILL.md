@@ -1,8 +1,7 @@
 ---
 name: model-tune
-description: 新しい Claude モデルのリリースや Claude Code の仕様変更に合わせて、配布物（packs/ 配下の各 pack の skills・agents・rules・hooks・permissions）を公式ドキュメントと突き合わせて点検し、修正案を出して適用する。新モデルが出たとき、または Claude Code のスキル・agent・settings の仕様が変わったときに実行する。
+description: 新しい Claude モデルのリリースや Claude Code の仕様変更に合わせて、配布物（packs/ 配下の各 pack の skills・agents・rules・hooks・permissions）を公式ドキュメントと突き合わせて点検し、修正案を出して適用する。新モデルが出たとき、または Claude Code のスキル・agent・settings の仕様が変わったときに、ユーザーが点検を頼んだら使う。
 argument-hint: "[対象モデル名 or モデル ID（省略時は最新の Opus）]"
-disable-model-invocation: true
 ---
 
 # /model-tune
